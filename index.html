@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>第九十九條龍</title>
-<meta name="claude:search" content="一個橫向闖關的小遊戲:玩家拿著劍站在左邊,右邊的殭屍怪獸按下「開始」後會衝過來攻擊。玩家可以在中間放置十種不同的方塊擋住怪獸,打倒怪獸賺錢,再到商店買方塊和升級劍。怪獸血量一關比一關多,第 99 關會出現一條龍。像塔防遊戲加上方塊建造。">
+<meta name="claude:search" content="一個橫向闖關的小遊戲:玩家拿著劍站在左邊,右邊的殭屍怪獸按下「開始」後會衝過來攻擊。玩家可以在中間放置十種不同的方塊擋住怪獸,打倒怪獸賺錢,再到商店買方塊和升級劍。怪獸血量一關比一關多,第 99 關會出現一條龍。有簡單、普通、困難三種難度,輸入名字後會記錄在排行榜,還能買血量上限和補血藥水。像塔防遊戲加上方塊建造。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -31,6 +31,21 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 #home details{margin:18px auto 0;max-width:30em;text-align:start;background:#0e1a33;border-radius:12px;padding:10px 16px}
 #home summary{cursor:pointer;font-weight:700;min-height:32px}
 #home ol{margin:8px 0 4px;padding-inline-start:1.3em;color:var(--mute)}
+
+.form{display:grid;gap:8px;max-width:360px;margin:0 auto 18px;text-align:start}
+.form label{font-weight:700;font-size:15px}
+#nameIn{width:100%;font:inherit;font-size:18px;padding:10px 14px;border-radius:12px;border:3px solid #0a1222;background:#f6f2e4;color:#1a2440;min-height:48px;-webkit-user-select:text;user-select:text}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.seg button{background:var(--panel);border-radius:10px;min-height:44px;font-weight:700;border:3px solid transparent}
+.seg button.on{border-color:var(--gold);background:#2d4580}
+#home #homeMsg{color:var(--gold);min-height:1.5em;margin:10px 0 0;font-weight:700}
+#rank{margin:22px auto 0;max-width:30em;background:#0e1a33;border-radius:12px;padding:14px 16px;text-align:start}
+#rank h2{margin:0 0 10px;font-size:24px;color:var(--gold);line-height:1.1}
+#rankList{list-style:none;margin:10px 0 6px;padding:0}
+#rankList li{display:grid;grid-template-columns:2.4em minmax(0,1fr) auto;gap:8px;padding:7px 0;border-top:1px solid #23345e}
+#rankList li span:first-child{font-weight:900;color:var(--mute)}
+#rankList li.me{color:var(--gold);font-weight:700}
+#rank small{color:var(--mute);font-size:13px}
 #resetBtn{margin-top:14px;background:none;color:var(--mute);text-decoration:underline;font-size:14px;min-height:44px}
 </style>
 <section id="home">
@@ -59,8 +74,21 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
   </svg>
   <h1>第九十九條龍</h1>
   <p>放方塊擋住怪獸,拿劍把牠打倒!怪獸會一關比一關強,打到第 99 關,龍就會出現。</p>
+  <div class="form">
+   <label for="nameIn">你的名字</label>
+   <input id="nameIn" maxlength="12" autocomplete="off" placeholder="輸入名字">
+   <label>難易度</label>
+   <div class="seg" id="diffSeg"><button data-d="0">簡單</button><button data-d="1">普通</button><button data-d="2">困難</button></div>
+  </div>
   <button id="startBtn" class="big">start a game</button>
+  <p id="homeMsg"></p>
   <div id="homeInfo"></div>
+  <section id="rank">
+   <h2>排行榜</h2>
+   <div class="seg" id="rankTabs"><button data-d="0">簡單</button><button data-d="1">普通</button><button data-d="2">困難</button></div>
+   <ol id="rankList"></ol>
+   <small>依「過了幾關」排名,紀錄存在這台裝置上。</small>
+  </section>
   <details>
    <summary>怎麼玩</summary>
    <ol>
@@ -69,9 +97,10 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
     <li>按中間的「開始」,怪獸就會跑過來打你。</li>
     <li>方塊可以擋住牠的路,但會被打壞。劍很長,躲在兩個方塊後面也刺得到牠,最安全!</li>
     <li>打倒怪獸會拿到金錢。被打倒會回到主頁,錢和方塊都會留著。</li>
+    <li>商店可以買「血量上限」讓血條變長,也可以買補血藥水,戰鬥中按左邊的愛心喝下去。</li>
    </ol>
   </details>
-  <button id="resetBtn">全部重新開始</button>
+  <button id="resetBtn">清除這個名字的進度</button>
  </div>
 </section>
 
@@ -87,6 +116,9 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .side button{width:48px;height:48px;border-radius:10px;background:#f6f2e4;color:#1a2440;display:grid;place-items:center;border:3px solid #1a2440}
 .side button.on{background:var(--red);color:#fff}
 .side svg{width:26px;height:26px}
+.side button{position:relative}
+.badge{position:absolute;right:-8px;bottom:-8px;background:var(--red);color:#fff;font-size:12px;font-weight:900;border-radius:10px;min-width:20px;padding:0 5px;line-height:20px}
+.bar small{color:var(--mute);font-size:14px;font-weight:700}
 #goBtn{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);background:var(--red);font-weight:900;font-size:20px;padding:6px 26px;border-radius:10px;border:3px solid #fff;box-shadow:0 4px 0 #7a1f15;min-height:44px}
 #toast{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:#0c1528e6;padding:6px 14px;border-radius:10px;font-weight:700;font-size:15px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .2s}
 #toast.show{opacity:1}
@@ -108,6 +140,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
  <div class="bar">
   <button id="homeBtn">主頁</button>
   <b id="lvl">第 1 關</b>
+  <small id="who"></small>
   <span id="money">$ 0</span>
  </div>
  <div class="stage">
@@ -115,6 +148,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
   <div class="side">
    <button id="shopBtn" aria-label="商店" title="商店"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h3l2.5 12h11L21 7H6.2"/><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/></svg></button>
    <button id="delBtn" aria-label="刪除方塊" title="刪除方塊"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-3-6.2"/><path d="M20 3v5h-5"/><path d="M9 9l6 6M15 9l-6 6"/></svg></button>
+   <button id="potBtn" aria-label="喝補血藥水" title="喝補血藥水"><svg viewBox="0 0 24 24" fill="#e2402f" stroke="#1a2440" stroke-width="2"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z"/></svg><span class="badge" id="potN">0</span></button>
   </div>
   <button id="goBtn">開始</button>
   <div id="toast"></div>
@@ -125,7 +159,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
   <button id="atk">揮劍</button>
   <button id="rb" aria-label="往右">▶</button>
  </div>
- <p class="tip">選方塊 → 點地上的格子放下。劍很長,躲在兩個方塊後面也刺得到怪獸!鍵盤:← → 移動、空白鍵揮劍、Enter 開始、數字鍵選方塊。</p>
+ <p class="tip">選方塊 → 點地上的格子放下。劍很長,躲在兩個方塊後面也刺得到怪獸!鍵盤:← → 移動、空白鍵揮劍、H 喝藥水、Enter 開始、數字鍵選方塊。</p>
 </section>
 
 <style>
@@ -164,10 +198,22 @@ const B=[
  {n:'黑曜石',c:'#2e1f45',t:'#7a5cb8',hp:600,p:90,d:'最硬的方塊'},
  {n:'TNT',c:'#d8352b',t:'#ffffff',hp:20,p:40,fx:'tnt',d:'怪獸一碰就爆炸'}
 ];
-const W=800,H=440,G=372,C0=196,CW=56,NC=8,KEY='dragon99-v1';
-let S={money:30,lvl:1,sword:1,inv:[6,2,0,0,0,0,0,0,0,0]};
-try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&Array.isArray(d.inv)&&d.inv.length==10)S=d}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const W=800,H=440,G=372,C0=196,CW=56,NC=8,KEY='dragon99-v2';
+const DIFF=[{n:'簡單',hp:.7,dmg:.6,spd:.85,rw:1},{n:'普通',hp:1,dmg:1,spd:1,rw:1},{n:'困難',hp:1.4,dmg:1.5,spd:1.15,rw:1.5}];
+const fresh=()=>({money:30,lvl:1,sword:1,hpLv:0,pot:1,best:0,inv:[6,2,0,0,0,0,0,0,0,0]});
+let D={last:{name:'',diff:1},profiles:{}},old=null;
+try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.profiles)D=d}catch(e){}
+try{const d=JSON.parse(localStorage.getItem('dragon99-v1'));if(d&&Array.isArray(d.inv))old=d}catch(e){}
+let name=D.last.name||'',diff=D.last.diff??1,S=fresh();
+const pk=()=>name+'|'+diff;
+function loadProfile(){
+ let p=D.profiles[pk()];
+ if(!p){p=fresh();if(old&&diff==1&&!Object.keys(D.profiles).length){Object.assign(p,old);p.best=old.lvl-1}D.profiles[pk()]=p}
+ p.name=name;p.diff=diff;p.hpLv=p.hpLv||0;p.pot=p.pot||0;p.best=p.best||0;S=p;
+}
+const store=()=>{D.last={name,diff};try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}};
+const save=()=>{if(D.profiles[pk()]===S)store()};
+const maxHp=()=>100+S.hpLv*20,hpPrice=()=>50*(S.hpLv+1),POT=30,HEAL=60;
 const $=id=>document.getElementById(id);
 const cv=$('cv'),c=cv.getContext('2d');
 let sel=0,del=false,mode='home',blocks=Array(NC).fill(null),P,M,fx=[],keys={l:0,r:0,a:0},msg=null,shake=0,timer=0,t=0;
@@ -176,15 +222,18 @@ const swordPrice=()=>40*S.sword;
 
 function mk(L){
  const boss=L%10==0,dragon=L>=99;
- let hp=40+(L-1)*20;if(boss)hp*=2.5;if(dragon)hp=6000+(L-99)*500;
- return{x:740,hw:dragon?62:boss?32:24,h:dragon?120:boss?96:72,hp,max:hp,dmg:Math.round((6+L*1.5)*(boss||dragon?1.5:1)),spd:45+Math.min(L,40)*1.5,cd:.6,slow:0,boss,dragon,anim:0,hit:0,walk:0};
+ const X=DIFF[diff];
+ let hp=40+(L-1)*20;if(boss)hp*=2.5;if(dragon)hp=6000+(L-99)*500;hp=Math.round(hp*X.hp);
+ return{x:740,hw:dragon?62:boss?32:24,h:dragon?120:boss?96:72,hp,max:hp,dmg:Math.max(1,Math.round((6+L*1.5)*(boss||dragon?1.5:1)*X.dmg)),spd:(45+Math.min(L,40)*1.5)*X.spd,cd:.6,slow:0,boss,dragon,anim:0,hit:0,walk:0};
 }
-const mkP=()=>({x:96,hp:100,max:100,cd:0,swing:0,hit:0});
+const mkP=()=>({x:96,hp:maxHp(),max:maxHp(),cd:0,swing:0,hit:0});
 
 function toast(s){const e=$('toast');e.textContent=s;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),1500)}
 function ui(){
  $('lvl').textContent=S.lvl>=99?`第 ${S.lvl} 關・龍!`:`第 ${S.lvl} 關${S.lvl%10==0?'・魔王':''}`;
  $('money').textContent='$ '+S.money;
+ $('who').textContent=name+'・'+DIFF[diff].n;
+ $('potN').textContent=S.pot;
  $('goBtn').hidden=mode!='prep';
  $('delBtn').classList.toggle('on',del);
  $('hotbar').innerHTML=B.map((b,i)=>`<button class="slot${i==sel&&!del?' on':''}${S.inv[i]?'':' zero'}" data-i="${i}" aria-label="${b.n} ${S.inv[i]} 個"><i style="background:${b.c};border-color:${b.t}"></i><span>${b.n}</span><em>${S.inv[i]}</em></button>`).join('');
@@ -193,13 +242,30 @@ function ui(){
 function shopUI(){
  $('shopMoney').textContent='$ '+S.money;
  const rows=B.map((b,i)=>`<div class="row"><i style="background:${b.c};border-color:${b.t}"></i><div><b>${b.n}・$${b.p}</b><small>耐久 ${b.hp}・${b.d}・有 ${S.inv[i]} 個</small></div><div class="btns"><button data-b="${i}" data-q="1" ${S.money<b.p?'disabled':''}>買 1</button><button data-b="${i}" data-q="5" ${S.money<b.p*5?'disabled':''}>買 5</button></div></div>`);
+ rows.unshift(`<div class="row"><i style="background:#e2402f;border-color:#8a2a1c"></i><div><b>血量上限 +20・$${hpPrice()}</b><small>現在血量 ${maxHp()} → ${maxHp()+20},永久有效</small></div><div class="btns"><button data-h="1" ${S.money<hpPrice()?'disabled':''}>購買</button></div></div>`);
+ rows.unshift(`<div class="row"><i style="background:#ff8fb1;border-color:#e2402f;border-radius:50%"></i><div><b>補血藥水・$${POT}</b><small>補 ${HEAL} 滴血,戰鬥中按愛心喝・有 ${S.pot} 瓶</small></div><div class="btns"><button data-p="1" ${S.money<POT?'disabled':''}>買 1</button><button data-p="5" ${S.money<POT*5?'disabled':''}>買 5</button></div></div>`);
  rows.unshift(`<div class="row" style="border-top:0"><i style="background:#dfe6ee;border-color:#7a4a22"></i><div><b>升級劍・$${swordPrice()}</b><small>現在第 ${S.sword} 級,每刀 ${swordDmg()} 傷害 → ${swordDmg()+6}</small></div><div class="btns"><button data-s="1" ${S.money<swordPrice()?'disabled':''}>升級</button></div></div>`);
  $('shopList').innerHTML=rows.join('');
 }
 
+let rtab=diff;
+function homeUI(){
+ $('diffSeg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.d==diff));
+ const p=D.profiles[pk()];
+ $('homeInfo').textContent=!name?'':p?`${name}(${DIFF[diff].n}):第 ${p.lvl} 關・$${p.money}・劍 ${p.sword} 級・血量 ${100+(p.hpLv||0)*20}`:`${name} 是新玩家,從第 1 關開始`;
+ rankUI();
+}
+function rankUI(){
+ $('rankTabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.d==rtab));
+ const L=Object.values(D.profiles).filter(p=>p.diff==rtab&&p.name).sort((a,b)=>(b.best||0)-(a.best||0)||b.sword-a.sword).slice(0,10);
+ const ol=$('rankList');ol.textContent='';
+ if(!L.length){const li=document.createElement('li');li.style.display='block';li.textContent='還沒有人上榜,快來挑戰!';ol.append(li);return}
+ L.forEach((p,i)=>{const li=document.createElement('li');if(p.name==name&&rtab==diff)li.className='me';
+  [['第'+(i+1)],[p.name],['過了 '+(p.best||0)+' 關']].forEach(([x])=>{const sp=document.createElement('span');sp.textContent=x;li.append(sp)});ol.append(li)});
+}
 function showHome(){
  mode='home';$('game').hidden=true;$('home').hidden=false;
- $('homeInfo').textContent=`目前在第 ${S.lvl} 關・金錢 $${S.money}・劍 ${S.sword} 級`;
+ $('nameIn').value=name;$('homeMsg').textContent='';rtab=diff;homeUI();
 }
 function startGame(){
  $('home').hidden=true;$('game').hidden=false;
@@ -208,11 +274,11 @@ function startGame(){
 function fight(){if(mode!='prep')return;mode='fight';ui();toast('怪獸來了!')}
 
 function win(){
- const r=(8+S.lvl*4)*(M.boss||M.dragon?3:1);
+ const r=Math.round((8+S.lvl*4)*(M.boss||M.dragon?3:1)*DIFF[diff].rw);
  S.money+=r;
  for(let k=0;k<14;k++)fx.push({x:M.x,y:G-M.h/2,vx:(Math.random()-.5)*260,vy:-Math.random()*300-80,t:1.2,coin:1});
  fx.push({x:M.x,y:G-M.h-30,vy:-30,t:1.6,txt:'+$'+r,col:'#ffcf3a',big:1});
- const was=S.lvl;S.lvl++;save();
+ const was=S.lvl;S.lvl++;S.best=Math.max(S.best||0,was);save();
  mode='won';msg=was>=99&&M.dragon&&was==99?['你打敗了第九十九條龍!','太厲害了!後面還有更強的龍…']:['第 '+was+' 關過關!','拿到 $'+r];
  timer=2;ui();
 }
@@ -409,16 +475,34 @@ $('shop').addEventListener('click',e=>{
  if(e.target.id=='shop'){$('shop').hidden=true;return}
  const b=e.target.closest('button');if(!b||b.disabled)return;
  if(b.dataset.s){if(S.money>=swordPrice()){S.money-=swordPrice();S.sword++}}
+ else if(b.dataset.h){if(S.money>=hpPrice()){S.money-=hpPrice();S.hpLv++;if(P){P.max+=20;P.hp+=20}}}
+ else if(b.dataset.p){const q=+b.dataset.p;if(S.money>=POT*q){S.money-=POT*q;S.pot+=q}}
  else if(b.dataset.b){const i=+b.dataset.b,q=+b.dataset.q,cost=B[i].p*q;if(S.money>=cost){S.money-=cost;S.inv[i]+=q}}
  save();ui();
 });
 $('goBtn').onclick=fight;
-$('startBtn').onclick=startGame;
+$('startBtn').onclick=()=>{
+ if(!name){$('homeMsg').textContent='請先輸入你的名字';$('nameIn').focus();return}
+ loadProfile();store();startGame();
+};
+$('nameIn').addEventListener('input',e=>{name=e.target.value.trim().slice(0,12);$('homeMsg').textContent='';homeUI()});
+$('nameIn').addEventListener('keydown',e=>{if(e.key=='Enter'){e.preventDefault();$('startBtn').click()}});
+$('diffSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;diff=+b.dataset.d;rtab=diff;homeUI()});
+$('rankTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;rtab=+b.dataset.d;rankUI()});
+function drink(){
+ if(mode!='prep'&&mode!='fight')return;
+ if(!S.pot){toast('沒有藥水了,去商店買吧');return}
+ if(P.hp>=P.max){toast('血是滿的');return}
+ const h=Math.min(HEAL,P.max-P.hp);S.pot--;P.hp+=h;save();ui();
+ fx.push({x:P.x,y:G-110,vy:-50,t:.9,txt:'+'+h,col:'#7be36f',big:1});
+}
+$('potBtn').onclick=drink;
 $('homeBtn').onclick=()=>{blocks.forEach(b=>{if(b)S.inv[b.k]++});blocks=Array(NC).fill(null);save();showHome()};
 let rs=0;
 $('resetBtn').onclick=()=>{
- if(!rs){rs=1;$('resetBtn').textContent='再按一次確定(錢和方塊會清空)';setTimeout(()=>{rs=0;$('resetBtn').textContent='全部重新開始'},3000);return}
- S={money:30,lvl:1,sword:1,inv:[6,2,0,0,0,0,0,0,0,0]};save();rs=0;$('resetBtn').textContent='全部重新開始';showHome();
+ if(!D.profiles[pk()]){$('homeMsg').textContent=name?'這個名字還沒有進度':'請先輸入名字';return}
+ if(!rs){rs=1;$('resetBtn').textContent=`再按一次,清除 ${name}(${DIFF[diff].n})的進度`;setTimeout(()=>{rs=0;$('resetBtn').textContent='清除這個名字的進度'},3000);return}
+ delete D.profiles[pk()];S=fresh();store();rs=0;$('resetBtn').textContent='清除這個名字的進度';showHome();
 };
 const hold=(id,k)=>{const el=$(id);
  const on=e=>{e.preventDefault();keys[k]=1;el.classList.add('down');try{el.setPointerCapture(e.pointerId)}catch(_){}};
@@ -431,6 +515,7 @@ addEventListener('keydown',e=>{
  if(mode=='home')return;
  if(km[e.code]){keys[km[e.code]]=1;e.preventDefault()}
  if(e.code=='Enter'){fight();e.preventDefault()}
+ if(e.code=='KeyH')drink();
  if(/^Digit\d$/.test(e.code)){const d=+e.code.slice(5);sel=d==0?9:d-1;del=false;ui()}
 });
 addEventListener('keyup',e=>{if(km[e.code])keys[km[e.code]]=0});
