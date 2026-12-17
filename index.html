@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>第九十九條龍</title>
-<meta name="claude:search" content="一個橫向闖關的小遊戲:玩家拿著劍站在左邊,右邊的殭屍怪獸按下「開始」後會衝過來攻擊。玩家可以在中間放置十種不同的方塊擋住怪獸,打倒怪獸賺錢,再到商店買方塊和升級劍。怪獸血量一關比一關多,第 99 關會出現一條龍。有簡單、普通、困難三種難度,輸入名字後會記錄在排行榜,還能買血量上限和補血藥水。像塔防遊戲加上方塊建造。">
+<meta name="claude:search" content="一個橫向闖關的小遊戲:玩家拿著劍站在左邊,右邊的殭屍怪獸按下「開始」後會衝過來攻擊。玩家可以在中間放置十種不同的方塊擋住怪獸,打倒怪獸賺錢,再到商店買方塊和升級劍。怪獸血量一關比一關多,第 99 關會出現一條龍。有簡單、普通、困難三種難度,輸入名字後會記錄在排行榜,還能買血量上限、補血藥水,以及木劍、鐵劍、鑽石劍等不同武器。像塔防遊戲加上方塊建造。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -97,6 +97,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
     <li>按中間的「開始」,怪獸就會跑過來打你。</li>
     <li>方塊可以擋住牠的路,但會被打壞。劍很長,躲在兩個方塊後面也刺得到牠,最安全!</li>
     <li>打倒怪獸會拿到金錢。被打倒會回到主頁,錢和方塊都會留著。</li>
+    <li>商店可以買新武器,像鑽石劍、揮得超快的黃金劍、打得到三個方塊外的黑曜石大劍;買過的武器隨時可以換回來。</li>
     <li>商店可以買「血量上限」讓血條變長,也可以買補血藥水,戰鬥中按左邊的愛心喝下去。</li>
    </ol>
   </details>
@@ -118,7 +119,8 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .side svg{width:26px;height:26px}
 .side button{position:relative}
 .badge{position:absolute;right:-8px;bottom:-8px;background:var(--red);color:#fff;font-size:12px;font-weight:900;border-radius:10px;min-width:20px;padding:0 5px;line-height:20px}
-.bar small{color:var(--mute);font-size:14px;font-weight:700}
+.bar small{color:var(--mute);font-size:14px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:0 1 auto}
+.bar b{white-space:nowrap}
 #goBtn{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);background:var(--red);font-weight:900;font-size:20px;padding:6px 26px;border-radius:10px;border:3px solid #fff;box-shadow:0 4px 0 #7a1f15;min-height:44px}
 #toast{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:#0c1528e6;padding:6px 14px;border-radius:10px;font-weight:700;font-size:15px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .2s}
 #toast.show{opacity:1}
@@ -176,6 +178,9 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .row .btns{display:flex;gap:6px}
 .row button{background:var(--red);color:#fff;font-weight:900;border-radius:8px;min-height:44px;padding:0 10px;font-size:15px}
 .row button:disabled{background:#b8b2a0;cursor:not-allowed}
+.row button.eq{background:#2f8f4e}
+.box h3{margin:14px 0 2px;font-size:18px;font-weight:900}
+.box h3:first-child{margin-top:0}
 </style>
 <div id="shop" class="modal" hidden>
  <div class="box" role="dialog" aria-label="商店">
@@ -200,7 +205,16 @@ const B=[
 ];
 const W=800,H=440,G=372,C0=196,CW=56,NC=8,KEY='dragon99-v2';
 const DIFF=[{n:'簡單',hp:.7,dmg:.6,spd:.85,rw:1},{n:'普通',hp:1,dmg:1,spd:1,rw:1},{n:'困難',hp:1.4,dmg:1.5,spd:1.15,rw:1.5}];
-const fresh=()=>({money:30,lvl:1,sword:1,hpLv:0,pot:1,best:0,inv:[6,2,0,0,0,0,0,0,0,0]});
+const fresh=()=>({money:30,lvl:1,sword:1,hpLv:0,pot:1,best:0,wep:[0],eq:0,inv:[6,2,0,0,0,0,0,0,0,0]});
+const WP=[
+ {n:'木劍',dmg:10,cd:.35,reach:128,len:90,c:'#c99a5b',h:'#e8c48e',p:0,d:'剛開始的劍'},
+ {n:'石劍',dmg:16,cd:.35,reach:128,len:90,c:'#8d939c',h:'#c4c8ce',p:80,d:'比木劍痛'},
+ {n:'鐵劍',dmg:24,cd:.35,reach:128,len:92,c:'#dfe6ee',h:'#ffffff',p:200,d:'又硬又利'},
+ {n:'黃金劍',dmg:20,cd:.2,reach:128,len:88,c:'#f5c431',h:'#fff0a0',p:260,d:'揮得超快'},
+ {n:'鑽石劍',dmg:40,cd:.35,reach:128,len:96,c:'#4fe0d8',h:'#c8fffb',p:600,d:'很強的劍'},
+ {n:'黑曜石大劍',dmg:75,cd:.65,reach:184,len:130,c:'#4b2f7a',h:'#a888e0',p:1200,d:'揮得慢,但隔三個方塊也打得到'}
+];
+const WE=()=>WP[S.eq||0];
 let D={last:{name:'',diff:1},profiles:{}},old=null;
 try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.profiles)D=d}catch(e){}
 try{const d=JSON.parse(localStorage.getItem('dragon99-v1'));if(d&&Array.isArray(d.inv))old=d}catch(e){}
@@ -209,7 +223,7 @@ const pk=()=>name+'|'+diff;
 function loadProfile(){
  let p=D.profiles[pk()];
  if(!p){p=fresh();if(old&&diff==1&&!Object.keys(D.profiles).length){Object.assign(p,old);p.best=old.lvl-1}D.profiles[pk()]=p}
- p.name=name;p.diff=diff;p.hpLv=p.hpLv||0;p.pot=p.pot||0;p.best=p.best||0;S=p;
+ p.name=name;p.diff=diff;if(!Array.isArray(p.wep))p.wep=[0];if(!(p.eq in WP))p.eq=0;p.hpLv=p.hpLv||0;p.pot=p.pot||0;p.best=p.best||0;S=p;
 }
 const store=()=>{D.last={name,diff};try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}};
 const save=()=>{if(D.profiles[pk()]===S)store()};
@@ -217,7 +231,7 @@ const maxHp=()=>100+S.hpLv*20,hpPrice=()=>50*(S.hpLv+1),POT=30,HEAL=60;
 const $=id=>document.getElementById(id);
 const cv=$('cv'),c=cv.getContext('2d');
 let sel=0,del=false,mode='home',blocks=Array(NC).fill(null),P,M,fx=[],keys={l:0,r:0,a:0},msg=null,shake=0,timer=0,t=0;
-const swordDmg=()=>10+(S.sword-1)*6;
+const swordDmg=()=>WE().dmg+(S.sword-1)*6;
 const swordPrice=()=>40*S.sword;
 
 function mk(L){
@@ -232,7 +246,7 @@ function toast(s){const e=$('toast');e.textContent=s;e.classList.add('show');cle
 function ui(){
  $('lvl').textContent=S.lvl>=99?`第 ${S.lvl} 關・龍!`:`第 ${S.lvl} 關${S.lvl%10==0?'・魔王':''}`;
  $('money').textContent='$ '+S.money;
- $('who').textContent=name+'・'+DIFF[diff].n;
+ $('who').textContent=name+'・'+DIFF[diff].n+'・'+WE().n;
  $('potN').textContent=S.pot;
  $('goBtn').hidden=mode!='prep';
  $('delBtn').classList.toggle('on',del);
@@ -244,8 +258,11 @@ function shopUI(){
  const rows=B.map((b,i)=>`<div class="row"><i style="background:${b.c};border-color:${b.t}"></i><div><b>${b.n}・$${b.p}</b><small>耐久 ${b.hp}・${b.d}・有 ${S.inv[i]} 個</small></div><div class="btns"><button data-b="${i}" data-q="1" ${S.money<b.p?'disabled':''}>買 1</button><button data-b="${i}" data-q="5" ${S.money<b.p*5?'disabled':''}>買 5</button></div></div>`);
  rows.unshift(`<div class="row"><i style="background:#e2402f;border-color:#8a2a1c"></i><div><b>血量上限 +20・$${hpPrice()}</b><small>現在血量 ${maxHp()} → ${maxHp()+20},永久有效</small></div><div class="btns"><button data-h="1" ${S.money<hpPrice()?'disabled':''}>購買</button></div></div>`);
  rows.unshift(`<div class="row"><i style="background:#ff8fb1;border-color:#e2402f;border-radius:50%"></i><div><b>補血藥水・$${POT}</b><small>補 ${HEAL} 滴血,戰鬥中按愛心喝・有 ${S.pot} 瓶</small></div><div class="btns"><button data-p="1" ${S.money<POT?'disabled':''}>買 1</button><button data-p="5" ${S.money<POT*5?'disabled':''}>買 5</button></div></div>`);
- rows.unshift(`<div class="row" style="border-top:0"><i style="background:#dfe6ee;border-color:#7a4a22"></i><div><b>升級劍・$${swordPrice()}</b><small>現在第 ${S.sword} 級,每刀 ${swordDmg()} 傷害 → ${swordDmg()+6}</small></div><div class="btns"><button data-s="1" ${S.money<swordPrice()?'disabled':''}>升級</button></div></div>`);
- $('shopList').innerHTML=rows.join('');
+ rows.unshift(`<div class="row" style="border-top:0"><i style="background:#dfe6ee;border-color:#7a4a22"></i><div><b>強化武器・$${swordPrice()}</b><small>現在強化 ${S.sword-1} 次,每刀 ${swordDmg()} 傷害 → ${swordDmg()+6}(換武器也有效)</small></div><div class="btns"><button data-s="1" ${S.money<swordPrice()?'disabled':''}>升級</button></div></div>`);
+ const wr=WP.map((w,i)=>{const own=S.wep.includes(i),on=S.eq==i;
+  const btn=on?'<button class="eq" disabled style="background:#2f8f4e">裝備中</button>':own?`<button class="eq" data-e="${i}">裝備</button>`:`<button data-w="${i}" ${S.money<w.p?'disabled':''}>買 $${w.p}</button>`;
+  return `<div class="row"><i style="background:linear-gradient(135deg,${w.h},${w.c});border-color:#5a3418"></i><div><b>${w.n}</b><small>每刀 ${w.dmg}・${w.cd<.3?'很快':w.cd>.5?'很慢':'普通速度'}・${w.d}</small></div><div class="btns">${btn}</div></div>`}).join('');
+ $('shopList').innerHTML='<h3>武器</h3>'+wr+'<h3>道具</h3>'+rows.slice(0,3).join('')+'<h3>方塊</h3>'+rows.slice(3).join('');
 }
 
 let rtab=diff;
@@ -320,8 +337,8 @@ function update(dt){
   P.x=Math.max(lo,Math.min(hi,P.x+dir*170*dt));
  }
  if(keys.a&&P.cd<=0){
-  P.cd=.35;P.swing=.2;
-  if(mode=='fight'&&M.x>P.x&&M.x-M.hw-(P.x+15)<=128){
+  P.cd=WE().cd;P.swing=Math.min(.2,WE().cd*.6);P.sw=P.swing;
+  if(mode=='fight'&&M.x>P.x&&M.x-M.hw-(P.x+15)<=WE().reach){
    const d=swordDmg();M.hp-=d;M.hit=.15;
    fx.push({x:M.x+(Math.random()-.5)*20,y:G-M.h-12,vy:-60,t:.7,txt:'-'+d,col:'#fff'});
    if(M.hp<=0){win();return}
@@ -384,10 +401,11 @@ function drawP(){
  c.fillStyle='#222';c.fillRect(x-7,y-79,4,4);c.fillRect(x+4,y-79,4,4);
  c.strokeStyle='#222';c.lineWidth=2;c.beginPath();c.arc(x+1,y-72,6,.2,Math.PI-.2);c.stroke();
  c.translate(x+38,y-53);
- const a=P.swing>0?-1.1+(1-P.swing/.2)*2.4:-.15;c.rotate(a);
- c.fillStyle='#dfe6ee';c.fillRect(-3,-96,7,90);c.beginPath();c.moveTo(-3,-96);c.lineTo(0.5,-106);c.lineTo(4,-96);c.fill();c.fillStyle='#fff';c.fillRect(-1,-94,2,84);
+ const w=WE(),L=w.len,bw=w.len>100?11:7,a=P.swing>0?-1.1+(1-P.swing/(P.sw||.2))*2.4:-.15;c.rotate(a);
+ c.fillStyle=w.c;c.fillRect(-bw/2,-L-6,bw,L);c.beginPath();c.moveTo(-bw/2,-L-6);c.lineTo(0,-L-18);c.lineTo(bw/2,-L-6);c.fill();c.fillStyle=w.h;c.fillRect(-1,-L-4,2,L-6);
+ if(S.eq==4){c.fillStyle='#ffffffcc';const k=(t*3)%1;c.fillRect(-2,-L*k-8,4,4)}
  c.fillStyle='#7a4a22';c.fillRect(-10,-8,21,6);c.fillStyle='#5a3418';c.fillRect(-2,-3,5,12);
- if(P.swing>0){c.strokeStyle='#ffffff88';c.lineWidth=4;c.beginPath();c.arc(0,0,96,-1.6,-.2);c.stroke()}
+ if(P.swing>0){c.strokeStyle=S.eq==4?'#8ffff9aa':'#ffffff88';c.lineWidth=4;c.beginPath();c.arc(0,0,L+6,-1.6,-.2);c.stroke()}
  c.restore();
 }
 function drawM(){
@@ -474,7 +492,9 @@ $('closeShop').onclick=()=>{$('shop').hidden=true};
 $('shop').addEventListener('click',e=>{
  if(e.target.id=='shop'){$('shop').hidden=true;return}
  const b=e.target.closest('button');if(!b||b.disabled)return;
- if(b.dataset.s){if(S.money>=swordPrice()){S.money-=swordPrice();S.sword++}}
+ if(b.dataset.w){const i=+b.dataset.w;if(S.money>=WP[i].p&&!S.wep.includes(i)){S.money-=WP[i].p;S.wep.push(i);S.eq=i;toast('裝備了 '+WP[i].n+'!')}}
+ else if(b.dataset.e){S.eq=+b.dataset.e;toast('裝備了 '+WE().n)}
+ else if(b.dataset.s){if(S.money>=swordPrice()){S.money-=swordPrice();S.sword++}}
  else if(b.dataset.h){if(S.money>=hpPrice()){S.money-=hpPrice();S.hpLv++;if(P){P.max+=20;P.hp+=20}}}
  else if(b.dataset.p){const q=+b.dataset.p;if(S.money>=POT*q){S.money-=POT*q;S.pot+=q}}
  else if(b.dataset.b){const i=+b.dataset.b,q=+b.dataset.q,cost=B[i].p*q;if(S.money>=cost){S.money-=cost;S.inv[i]+=q}}
